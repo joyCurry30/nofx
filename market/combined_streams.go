@@ -18,6 +18,7 @@ type CombinedStreamsClient struct {
 	reconnect   bool
 	done        chan struct{}
 	batchSize   int // 每批订阅的流数量
+	url         string
 }
 
 func NewCombinedStreamsClient(batchSize int) *CombinedStreamsClient {
@@ -26,7 +27,12 @@ func NewCombinedStreamsClient(batchSize int) *CombinedStreamsClient {
 		reconnect:   true,
 		done:        make(chan struct{}),
 		batchSize:   batchSize,
+		url:         "wss://fstream.binance.com/stream",
 	}
+}
+
+func (c *CombinedStreamsClient) SetURL(url string) {
+	c.url = url
 }
 
 func (c *CombinedStreamsClient) Connect() error {
@@ -35,7 +41,7 @@ func (c *CombinedStreamsClient) Connect() error {
 	}
 
 	// 组合流使用不同的端点
-	conn, _, err := dialer.Dial("wss://fstream.binance.com/stream", nil)
+	conn, _, err := dialer.Dial(c.url, nil)
 	if err != nil {
 		return fmt.Errorf("组合流WebSocket连接失败: %v", err)
 	}
